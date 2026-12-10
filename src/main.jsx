@@ -117,6 +117,34 @@ function MolyCompanion({ request, analysis, page, onStart }) {
   </div>
 }
 
+function ClientProgressChart({ analysis }) {
+  const confirmed = Array.isArray(analysis?.confirmed) ? analysis.confirmed.length : 0
+  const unclear = Array.isArray(analysis?.unclear) ? analysis.unclear.length : 0
+  const missing = Array.isArray(analysis?.missing) ? analysis.missing.length : 0
+  const total = confirmed + unclear + missing
+  const segments = [
+    { label: 'Confirmed requirements', count: confirmed, tone: 'confirmed' },
+    { label: 'Unclear requirements', count: unclear, tone: 'unclear' },
+    { label: 'Missing decisions', count: missing, tone: 'missing' }
+  ]
+  return <section className="panel client-progress">
+    <div className="progress-heading">
+      <div><span className="eyebrow">PROJECT SNAPSHOT</span><h2>Client work progress</h2><p>Track how much of the request is clear and what still needs a client decision.</p></div>
+      <span className={'progress-status ' + (analysis ? 'is-active' : '')}>{analysis ? 'Review analysed' : 'Awaiting first review'}</span>
+    </div>
+    {!analysis ? <div className="progress-empty"><div className="progress-empty-icon"><Clock3 size={19}/></div><div><b>No project data yet</b><span>Analyse a client request to see its progress breakdown here.</span></div></div> : <>
+      <div className="progress-total"><div><strong>{total}</strong><span>review findings</span></div><span className="progress-note">Based on the latest analysis</span></div>
+      <div className="progress-track" role="img" aria-label={segments.map(s => s.label + ': ' + s.count).join(', ')}>
+        {segments.map(segment => <div key={segment.tone} className={'progress-segment ' + segment.tone} style={{width: total ? (segment.count / total * 100) + '%' : '0%'}} />)}
+      </div>
+      <div className="progress-legend">
+        {segments.map(segment => <div className="progress-legend-item" key={segment.tone}><span className={'progress-dot ' + segment.tone}/><span>{segment.label}</span><b>{segment.count}</b></div>)}
+      </div>
+      <div className="progress-next"><ShieldCheck size={16}/><span>{unclear + missing > 0 ? (unclear + missing) + ' item(s) still need clarification. Confirm them with the client before treating the scope as final.' : 'No unclear or missing items were flagged in this analysis. Human review is still recommended.'}</span></div>
+    </>}
+  </section>
+}
+
 function App() {
   const [page, setPage] = useState('dashboard')
   const [mobileMenu, setMobileMenu] = useState(false)
@@ -232,6 +260,7 @@ function App() {
             <article className="metric-card"><div className="metric-icon green"><CheckCircle2 size={18}/></div><span>Confirmed items</span><b>{analysis ? analysis.confirmed.length : '—'}</b><small>Evidence-backed requirements</small></article>
             <article className="metric-card"><div className="metric-icon amber"><HelpIcon size={18}/></div><span>Open decisions</span><b>{analysis ? analysis.unclear.length + analysis.missing.length : '—'}</b><small>Details to clarify with client</small></article>
           </div>
+          <ClientProgressChart analysis={analysis}/>
           <div className="section-heading recent-heading"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Recent workspace</h2></div></div>
           {analysis ? <button className="recent-card" onClick={() => navigate('brief')}><div className="recent-file"><FileText size={20}/></div><div className="recent-info"><b>{analysis.project_title}</b><span>{analysis.summary}</span></div><span className="ready-pill">Brief ready</span><ChevronRight size={18}/></button> : <div className="empty-state"><div className="empty-icon"><Clock3 size={22}/></div><div><b>Your workspace is ready</b><p>Your reviewed projects will appear here. Start by adding a client request.</p></div><button onClick={() => navigate('new')}>Start your first review <ArrowRight size={15}/></button></div>}
           <div className="principle-strip"><ShieldCheck size={19}/><div><b>No assumptions. No invented scope.</b><span>BriefReady keeps confirmed details separate from unknowns and links findings to the client's original words.</span></div></div>
