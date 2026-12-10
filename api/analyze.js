@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   const request = typeof req.body?.request === "string" ? req.body.request.trim() : "";
   if (!request) return res.status(400).json({ error: "Paste a client request before analysing it." });
   if (request.length > 12000) return res.status(413).json({ error: "The request is too long. Please keep it under 12,000 characters." });
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI analysis is not configured yet. Add OPENAI_API_KEY in your Vercel project environment variables, then redeploy." });
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI analysis is not configured yet. Add OPENAI_API_KEY in your Render service environment variables, then redeploy." });
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
