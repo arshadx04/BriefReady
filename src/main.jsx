@@ -241,7 +241,7 @@ function App() {
               {analysis.questions.length ? analysis.questions.map((x,i)=><div className="client-question" key={i}><span className={'priority ' + x.priority.toLowerCase()}>{x.priority}</span><div><b>{x.question}</b><p>{x.why}</p></div></div>) : <p className="muted">No follow-up questions were generated.</p>}
             </article>
             <div className="disclaimer"><ShieldCheck size={16}/> AI-generated draft. Verify every item against the original request and confirm final scope with your client.</div>
-            <AssistantPanel request={request} analysis={analysis}/>
+            <AssistantPanel request={request} analysis={analysis} page={page}/>
             <button className="text-action" onClick={() => navigate('new')}>Start another review <ArrowRight size={15}/></button>
           </>}
         </section>}
