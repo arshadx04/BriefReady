@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   if (request.length > 12000) return res.status(413).json({ error: "The client request is too long." });
   if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "Enter a message for the assistant." });
   if (message.length > 2000) return res.status(413).json({ error: "Keep each message under 2,000 characters." });
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI assistant is not configured. Add OPENAI_API_KEY in Vercel and redeploy." });
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI assistant is not configured. Add OPENAI_API_KEY in your Render service environment variables." });
   const safeHistory = Array.isArray(messages) ? messages.slice(-10).filter(x => x && ["user","assistant"].includes(x.role) && typeof x.content === "string").map(x => ({ role: x.role, content: x.content.slice(0, 3000) })) : [];
   const context = JSON.stringify({ original_client_request: request, current_analysis: analysis || null });
   try {
