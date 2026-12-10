@@ -67,6 +67,49 @@ function AssistantPanel({ request, analysis }) {
   </section>
 }
 
+
+function MolyCompanion({ request, analysis, onStart }) {
+  const [open, setOpen] = useState(false)
+  const [intro, setIntro] = useState(true)
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const send = async (value) => {
+    const message = (value || input).trim()
+    if (!message || busy || !request.trim()) return
+    const next = [...messages, { role: 'user', content: message }]
+    setMessages(next); setInput(''); setBusy(true); setError('')
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ request, analysis, messages: messages.slice(-10), message })
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'MOLY could not respond just now.')
+      setMessages([...next, { role: 'assistant', content: data.reply }])
+    } catch (e) { setError(e.message || 'Please try again.') }
+    finally { setBusy(false) }
+  }
+
+  return <div className="moly-companion">
+    {intro && !open && <div className="moly-intro"><button className="moly-intro-close" onClick={() => setIntro(false)} aria-label="Dismiss introduction">×</button><b>Hi! I'm MOLY 👋</b><p>Your friendly project companion. I'll help you understand client requests, spot unclear details, and prepare better questions.</p><button className="moly-intro-action" onClick={() => {setOpen(true);setIntro(false)}}>Meet MOLY <span>→</span></button></div>}
+    {open && <section className="moly-popover" aria-label="Chat with MOLY">
+      <header className="moly-popover-head"><div className="moly-popover-avatar"><MolyBot active={busy}/></div><div><b>MOLY</b><span>Your project companion · Here to help</span></div><button onClick={() => setOpen(false)} aria-label="Close MOLY chat">×</button></header>
+      <div className="moly-chat-body">
+        {messages.length === 0 && <div className="moly-welcome"><b>Hey there! I'm MOLY.</b><p>{request.trim() ? 'I’ve got your current request in context. Ask me what it means, what is unclear, or what to do next.' : 'Let’s turn a client message into a clear plan. Start a review and I’ll guide you through it.'}</p>{!request.trim() && <button onClick={onStart}>Start a project review <span>→</span></button>}</div>}
+        {messages.map((m,i)=><div className={'assistant-message ' + m.role} key={i}><span>{m.role === 'assistant' ? 'MOLY' : 'You'}</span><p>{m.content}</p></div>)}
+        {busy && <div className="assistant-typing"><LoaderCircle className="spin" size={14}/> MOLY is thinking...</div>}
+        {error && <div className="error-notice">{error}</div>}
+      </div>
+      {request.trim() ? <form className="moly-compose" onSubmit={e => {e.preventDefault();send()}}><input value={input} onChange={e => setInput(e.target.value)} maxLength={2000} placeholder="Ask MOLY anything..." disabled={busy}/><button type="submit" disabled={!input.trim() || busy} aria-label="Send to MOLY">{busy ? <LoaderCircle className="spin" size={16}/> : <Send size={16}/>}</button></form> : <div className="moly-locked-note">Add a client request in New Review to chat with MOLY.</div>}
+      <div className="moly-popover-foot">MOLY uses your request as evidence. You stay in control.</div>
+    </section>}
+    <button className={'moly-fab ' + (open ? 'is-open' : '')} onClick={() => {setOpen(!open);setIntro(false)}} aria-label={open ? 'Close MOLY assistant' : 'Open MOLY assistant'}><MolyBot active={busy}/><span className="moly-fab-spark">✦</span></button>
+  </div>
+}
+
 function App() {
   const [page, setPage] = useState('dashboard')
   const [mobileMenu, setMobileMenu] = useState(false)
@@ -210,6 +253,7 @@ function App() {
       <footer className="app-footer"><span>© 2026 BriefReady</span><span>Clear expectations. Better work.</span></footer>
     </div>
     {mobileMenu && <button className="mobile-overlay" onClick={() => setMobileMenu(false)} aria-label="Close navigation"/>}
+    <MolyCompanion request={request} analysis={analysis} onStart={() => navigate("new")}/>
   </div>
 }
 
