@@ -35,13 +35,13 @@ function AssistantPanel({ request, analysis }) {
   }
 
   return <section className="panel assistant-panel">
-    <div className="assistant-head"><div className="assistant-avatar"><Bot size={18}/></div><div><span className="step-label">BRIEFREADY AI</span><h2>Ask your project assistant</h2><p>Understand the request, explore findings, and decide what to ask next.</p></div><span className="assistant-live">AI assistant</span></div>
+    <div className="assistant-head"><div className="assistant-avatar"><Bot size={18}/></div><div><span className="step-label">MOLY · YOUR PROJECT ASSISTANT</span><h2>Ask your project assistant</h2><p>Understand the request, explore findings, and decide what to ask next.</p></div><span className="assistant-live">AI assistant</span></div>
     <div className="assistant-suggestions">
       <button onClick={() => sendMessage('Explain this in simple words.')}>Explain simply</button>
       <button onClick={() => sendMessage('What are the most important things I should clarify with the client?')}>What should I clarify?</button>
       {analysis && <button onClick={() => sendMessage('Walk me through the analysis and explain the most important findings.')}>Explain my results</button>}
     </div>
-    {messages.length > 0 && <div className="assistant-thread" aria-live="polite">{messages.map((m,i)=><div className={'assistant-message ' + m.role} key={i}><span>{m.role === 'assistant' ? 'BriefReady' : 'You'}</span><p>{m.content}</p></div>)}{busy && <div className="assistant-typing"><LoaderCircle className="spin" size={14}/> Thinking...</div>}</div>}
+    {messages.length > 0 && <div className="assistant-thread" aria-live="polite">{messages.map((m,i)=><div className={'assistant-message ' + m.role} key={i}><span>{m.role === 'assistant' ? 'MOLY' : 'You'}</span><p>{m.content}</p></div>)}{busy && <div className="assistant-typing"><LoaderCircle className="spin" size={14}/> Thinking...</div>}</div>}
     {error && <div className="error-notice">{error}</div>}
     <form className="assistant-compose" onSubmit={e => {e.preventDefault();sendMessage()}}>
       <input value={input} onChange={e => setInput(e.target.value)} maxLength={2000} placeholder={request.trim() ? 'Ask anything about this request or result...' : 'Add a client request first to start chatting'} disabled={!request.trim() || busy}/>
