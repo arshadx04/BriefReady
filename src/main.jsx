@@ -9,6 +9,15 @@ import {
 import './styles.css'
 
 const sample = 'Build a modern website for our new consulting business. We need a contact form and a page that explains our services. Please get it done ASAP. We will provide the logo, but use your judgement for the rest.'
+ 
+async function getAssistantReply(response, fallback) {
+  let data = null
+  try { data = await response.json() } catch { /* The server may return a non-JSON error page. */ }
+  if (!response.ok) throw new Error(data?.error || fallback)
+  if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error(fallback)
+  return data.reply.trim()
+}
+
 
 
 function MolyBot({ active = false }) {
@@ -27,7 +36,7 @@ function MolyBot({ active = false }) {
   </span>
 }
 
-function AssistantPanel({ request, analysis }) {
+function AssistantPanel({ request, analysis, page }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -43,9 +52,8 @@ function AssistantPanel({ request, analysis }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ request, analysis, page, messages: messages.slice(-10), message })
       })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'The assistant could not respond.')
-      setMessages([...next, { role: 'assistant', content: data.reply }])
+      const reply = await getAssistantReply(response, 'The assistant could not respond. Please try again.')
+      setMessages([...next, { role: 'assistant', content: reply }])
     } catch (e) { setError(e.message || 'Please try again.') }
     finally { setBusy(false) }
   }
@@ -86,9 +94,8 @@ function MolyCompanion({ request, analysis, page, onStart }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ request, analysis, page, messages: messages.slice(-10), message })
       })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'MOLY could not respond just now.')
-      setMessages([...next, { role: 'assistant', content: data.reply }])
+      const reply = await getAssistantReply(response, 'MOLY could not respond just now. Please try again.')
+      setMessages([...next, { role: 'assistant', content: reply }])
     } catch (e) { setError(e.message || 'Please try again.') }
     finally { setBusy(false) }
   }
@@ -209,7 +216,7 @@ function App() {
             </section>
             <aside className="panel guidance-panel"><div className="guidance-symbol"><Sparkles size={20}/></div><span className="step-label">WHAT YOU'LL GET</span><h3>A clearer starting point.</h3><p>AI helps organise the request without filling in details your client never provided.</p><ul><li><CheckCircle2/> Confirmed requirements with exact quotes</li><li><AlertCircle/> Vague or ambiguous wording</li><li><HelpIcon/> Missing decisions and questions</li><li><FileText/> An editable draft project brief</li></ul><div className="guidance-note">Your original request remains the source of truth.</div></aside>
           </div>
-          <AssistantPanel request={request} analysis={analysis}/>
+          <AssistantPanel request={request} analysis={analysis} page={page}/>
         </section>}
 
         {page === 'brief' && <section className="page brief-page">
