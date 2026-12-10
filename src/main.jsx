@@ -178,7 +178,7 @@ function App() {
       'Once these points are clear, I can align the brief with your expectations.',
       '',
       'Thanks!'
-    ].join('\\n'))
+    ].join('\n'))
     setNotice('')
   }
 
@@ -271,7 +271,7 @@ function App() {
             </article>
             <article className="panel questions-panel"><div className="draft-title"><div><span className="step-label">NEXT CONVERSATION</span><h2>Questions for your client</h2></div>{analysis.questions.length > 0 && <button className="secondary-btn" onClick={draftClientMessage}>Draft client message <Sparkles size={14}/></button>}</div>
               {analysis.questions.length ? analysis.questions.map((x,i)=><div className="client-question" key={i}><span className={'priority ' + (['high','medium','low'].includes(String(x.priority).toLowerCase()) ? String(x.priority).toLowerCase() : 'low')}>{x.priority || 'Review'}</span><div><b>{x.question}</b><p>{x.why}</p></div></div>) : <p className="muted">No follow-up questions were generated. There is nothing to include in a clarification message yet.</p>}
-              {clientMessage && <div className="client-message-draft"><div className="client-message-heading"><div><span className="step-label">EDIT BEFORE SHARING</span><h3>Client clarification message</h3></div><button className="text-action" onClick={copyClientMessage}><Copy size={14}/> Copy message</button></div><textarea className="client-message-editor" value={clientMessage} onChange={event => setClientMessage(event.target.value)} rows={Math.min(18, Math.max(8, clientMessage.split('\\n').length))} aria-label="Editable client clarification message"/><p className="muted">This draft uses only the questions above. Review the wording and confirm it reflects your intent before sending.</p></div>}
+              {clientMessage && <div className="client-message-draft"><div className="client-message-heading"><div><span className="step-label">EDIT BEFORE SHARING</span><h3>Client clarification message</h3></div><button className="text-action" onClick={copyClientMessage}><Copy size={14}/> Copy message</button></div><textarea className="client-message-editor" value={clientMessage} onChange={event => setClientMessage(event.target.value)} rows={Math.min(18, Math.max(8, clientMessage.split('\n').length))} aria-label="Editable client clarification message"/><p className="muted">This draft uses only the questions above. Review the wording and confirm it reflects your intent before sending.</p></div>}
             </article>
             <div className="disclaimer"><ShieldCheck size={16}/> AI-generated draft. Verify every item against the original request and confirm final scope with your client.</div>
             <AssistantPanel request={request} analysis={analysis} page={page}/>
