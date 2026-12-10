@@ -3,11 +3,53 @@ import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard, FilePlus2, FileText, CircleHelp, Settings2, FileCheck2,
   ArrowUpRight, ArrowRight, CheckCircle2, AlertCircle, CircleHelp as HelpIcon,
-  Copy, LoaderCircle, Sparkles, ShieldCheck, Clock3, Menu, X, ChevronRight
+  Copy, LoaderCircle, Sparkles, ShieldCheck, Clock3, Menu, X, ChevronRight,
+  MessageCircle, Send, Bot
 } from 'lucide-react'
 import './styles.css'
 
 const sample = 'Build a modern website for our new consulting business. We need a contact form and a page that explains our services. Please get it done ASAP. We will provide the logo, but use your judgement for the rest.'
+
+
+function AssistantPanel({ request, analysis }) {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const sendMessage = async (text) => {
+    const message = (text || input).trim()
+    if (!message || busy) return
+    const next = [...messages, { role: 'user', content: message }]
+    setMessages(next); setInput(''); setBusy(true); setError('')
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ request, analysis, messages: messages.slice(-10), message })
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'The assistant could not respond.')
+      setMessages([...next, { role: 'assistant', content: data.reply }])
+    } catch (e) { setError(e.message || 'Please try again.') }
+    finally { setBusy(false) }
+  }
+
+  return <section className="panel assistant-panel">
+    <div className="assistant-head"><div className="assistant-avatar"><Bot size={18}/></div><div><span className="step-label">BRIEFREADY AI</span><h2>Ask your project assistant</h2><p>Understand the request, explore findings, and decide what to ask next.</p></div><span className="assistant-live">AI assistant</span></div>
+    <div className="assistant-suggestions">
+      <button onClick={() => sendMessage('Explain this in simple words.')}>Explain simply</button>
+      <button onClick={() => sendMessage('What are the most important things I should clarify with the client?')}>What should I clarify?</button>
+      {analysis && <button onClick={() => sendMessage('Walk me through the analysis and explain the most important findings.')}>Explain my results</button>}
+    </div>
+    {messages.length > 0 && <div className="assistant-thread" aria-live="polite">{messages.map((m,i)=><div className={'assistant-message ' + m.role} key={i}><span>{m.role === 'assistant' ? 'BriefReady' : 'You'}</span><p>{m.content}</p></div>)}{busy && <div className="assistant-typing"><LoaderCircle className="spin" size={14}/> Thinking...</div>}</div>}
+    {error && <div className="error-notice">{error}</div>}
+    <form className="assistant-compose" onSubmit={e => {e.preventDefault();sendMessage()}}>
+      <input value={input} onChange={e => setInput(e.target.value)} maxLength={2000} placeholder={request.trim() ? 'Ask anything about this request or result...' : 'Add a client request first to start chatting'} disabled={!request.trim() || busy}/>
+      <button className="primary-btn" type="submit" disabled={!request.trim() || !input.trim() || busy} aria-label="Send message">{busy ? <LoaderCircle className="spin" size={16}/> : <Send size={16}/>}</button>
+    </form>
+    <div className="assistant-foot">Responses are based on the request and current analysis. Verify important details with your client.</div>
+  </section>
+}
 
 function App() {
   const [page, setPage] = useState('dashboard')
@@ -108,6 +150,7 @@ function App() {
             </section>
             <aside className="panel guidance-panel"><div className="guidance-symbol"><Sparkles size={20}/></div><span className="step-label">WHAT YOU'LL GET</span><h3>A clearer starting point.</h3><p>AI helps organise the request without filling in details your client never provided.</p><ul><li><CheckCircle2/> Confirmed requirements with exact quotes</li><li><AlertCircle/> Vague or ambiguous wording</li><li><HelpIcon/> Missing decisions and questions</li><li><FileText/> An editable draft project brief</li></ul><div className="guidance-note">Your original request remains the source of truth.</div></aside>
           </div>
+          <AssistantPanel request={request} analysis={analysis}/>
         </section>}
 
         {page === 'brief' && <section className="page brief-page">
@@ -132,6 +175,7 @@ function App() {
               {analysis.questions.length ? analysis.questions.map((x,i)=><div className="client-question" key={i}><span className={'priority ' + x.priority.toLowerCase()}>{x.priority}</span><div><b>{x.question}</b><p>{x.why}</p></div></div>) : <p className="muted">No follow-up questions were generated.</p>}
             </article>
             <div className="disclaimer"><ShieldCheck size={16}/> AI-generated draft. Verify every item against the original request and confirm final scope with your client.</div>
+            <AssistantPanel request={request} analysis={analysis}/>
             <button className="text-action" onClick={() => navigate('new')}>Start another review <ArrowRight size={15}/></button>
           </>}
         </section>}
