@@ -124,6 +124,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [analysis, setAnalysis] = useState(null)
+  const [clientMessage, setClientMessage] = useState('')
 
   const navigate = (next) => { setPage(next); setMobileMenu(false); setNotice('') }
 
@@ -139,6 +140,7 @@ function App() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Unable to analyse this request.')
       setAnalysis(data.analysis)
+      setClientMessage('')
       setPage('brief')
     } catch (error) {
       setNotice(error.message || 'Something went wrong. Please try again.')
@@ -158,6 +160,36 @@ function App() {
     ].join('\n')
     try { await navigator.clipboard.writeText(output); setNotice('Project brief copied.') }
     catch { setNotice('Could not copy automatically. Select and copy the brief text instead.') }
+  }
+
+  const draftClientMessage = () => {
+    if (!analysis?.questions?.length) return
+    const questions = analysis.questions
+      .map(item => typeof item?.question === 'string' ? item.question.trim() : '')
+      .filter(Boolean)
+    if (!questions.length) return
+    setClientMessage([
+      'Hi,',
+      '',
+      'Thanks for sharing the project details. I’d like to clarify a few points before confirming the scope:',
+      '',
+      ...questions.map((question, index) => (index + 1) + '. ' + question),
+      '',
+      'Once these points are clear, I can align the brief with your expectations.',
+      '',
+      'Thanks!'
+    ].join('\\n'))
+    setNotice('')
+  }
+
+  const copyClientMessage = async () => {
+    if (!clientMessage.trim()) return
+    try {
+      await navigator.clipboard.writeText(clientMessage)
+      setNotice('Client message copied.')
+    } catch {
+      setNotice('Could not copy automatically. Select and copy the message instead.')
+    }
   }
 
   const navItems = [
@@ -237,8 +269,9 @@ function App() {
               <h3>Constraints</h3><ul>{analysis.brief.constraints.length ? analysis.brief.constraints.map((x,i)=><li key={i}>{x}</li>) : <li>To be confirmed</li>}</ul>
               <h3>Definition of done</h3><p>{analysis.brief.definition_of_done}</p>
             </article>
-            <article className="panel questions-panel"><div className="draft-title"><div><span className="step-label">NEXT CONVERSATION</span><h2>Questions for your client</h2></div></div>
-              {analysis.questions.length ? analysis.questions.map((x,i)=><div className="client-question" key={i}><span className={'priority ' + x.priority.toLowerCase()}>{x.priority}</span><div><b>{x.question}</b><p>{x.why}</p></div></div>) : <p className="muted">No follow-up questions were generated.</p>}
+            <article className="panel questions-panel"><div className="draft-title"><div><span className="step-label">NEXT CONVERSATION</span><h2>Questions for your client</h2></div>{analysis.questions.length > 0 && <button className="secondary-btn" onClick={draftClientMessage}>Draft client message <Sparkles size={14}/></button>}</div>
+              {analysis.questions.length ? analysis.questions.map((x,i)=><div className="client-question" key={i}><span className={'priority ' + (['high','medium','low'].includes(String(x.priority).toLowerCase()) ? String(x.priority).toLowerCase() : 'low')}>{x.priority || 'Review'}</span><div><b>{x.question}</b><p>{x.why}</p></div></div>) : <p className="muted">No follow-up questions were generated. There is nothing to include in a clarification message yet.</p>}
+              {clientMessage && <div className="client-message-draft"><div className="client-message-heading"><div><span className="step-label">EDIT BEFORE SHARING</span><h3>Client clarification message</h3></div><button className="text-action" onClick={copyClientMessage}><Copy size={14}/> Copy message</button></div><textarea className="client-message-editor" value={clientMessage} onChange={event => setClientMessage(event.target.value)} rows={Math.min(18, Math.max(8, clientMessage.split('\\n').length))} aria-label="Editable client clarification message"/><p className="muted">This draft uses only the questions above. Review the wording and confirm it reflects your intent before sending.</p></div>}
             </article>
             <div className="disclaimer"><ShieldCheck size={16}/> AI-generated draft. Verify every item against the original request and confirm final scope with your client.</div>
             <AssistantPanel request={request} analysis={analysis} page={page}/>
