@@ -41,7 +41,7 @@ function AssistantPanel({ request, analysis }) {
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request, analysis, messages: messages.slice(-10), message })
+        body: JSON.stringify({ request, analysis, page, messages: messages.slice(-10), message })
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'The assistant could not respond.')
@@ -68,7 +68,7 @@ function AssistantPanel({ request, analysis }) {
 }
 
 
-function MolyCompanion({ request, analysis, onStart }) {
+function MolyCompanion({ request, analysis, page, onStart }) {
   const [open, setOpen] = useState(false)
   const [intro, setIntro] = useState(true)
   const [messages, setMessages] = useState([])
@@ -84,7 +84,7 @@ function MolyCompanion({ request, analysis, onStart }) {
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request, analysis, messages: messages.slice(-10), message })
+        body: JSON.stringify({ request, analysis, page, messages: messages.slice(-10), message })
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'MOLY could not respond just now.')
@@ -98,7 +98,7 @@ function MolyCompanion({ request, analysis, onStart }) {
     {open && <section className="moly-popover" aria-label="Chat with MOLY">
       <header className="moly-popover-head"><div className="moly-popover-avatar"><MolyBot active={busy}/></div><div><b>MOLY</b><span>Your project companion · Here to help</span></div><button onClick={() => setOpen(false)} aria-label="Close MOLY chat">×</button></header>
       <div className="moly-chat-body">
-        {messages.length === 0 && <div className="moly-welcome"><b>Hey there! I'm MOLY.</b><p>{request.trim() ? 'I’ve got your current request in context. Ask me what it means, what is unclear, or what to do next.' : 'Let’s turn a client message into a clear plan. Start a review and I’ll guide you through it.'}</p>{!request.trim() && <button onClick={onStart}>Start a project review <span>→</span></button>}</div>}
+        {messages.length === 0 && <div className="moly-welcome"><b>Hey there! I'm MOLY.</b><p>{request.trim() ? ({ dashboard: 'Your workspace is ready. I can help you understand your latest project review.', new: 'I’m here while you prepare the client request. I can help spot missing details before you analyse it.', brief: 'I’ve reviewed the current brief with you. Let’s understand the findings and prepare for the client conversation.', guide: 'I can walk you through the BriefReady process and explain how to get a reliable project brief.' }[page] || 'I’ve got your current request in context. Ask me what it means, what is unclear, or what to do next.') : 'Let’s turn a client message into a clear plan. Start a review and I’ll guide you through it.'}</p>{request.trim() && <div className="moly-quick-prompts">{(page === 'brief' ? ['Which issue should I clarify first?', 'Explain the confirmed requirements.', 'Help me prepare for the client.'] : page === 'new' ? ['What makes a client request unclear?', 'What should I include in a good brief?'] : page === 'guide' ? ['How does BriefReady avoid assumptions?', 'What happens after analysis?'] : ['How do I start a project review?', 'What does BriefReady help me clarify?']).map(prompt => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div>}{!request.trim() && <button onClick={onStart}>Start a project review <span>→</span></button>}</div>}
         {messages.map((m,i)=><div className={'assistant-message ' + m.role} key={i}><span>{m.role === 'assistant' ? 'MOLY' : 'You'}</span><p>{m.content}</p></div>)}
         {busy && <div className="assistant-typing"><LoaderCircle className="spin" size={14}/> MOLY is thinking...</div>}
         {error && <div className="error-notice">{error}</div>}
@@ -253,7 +253,7 @@ function App() {
       <footer className="app-footer"><span>© 2026 BriefReady</span><span>Clear expectations. Better work.</span></footer>
     </div>
     {mobileMenu && <button className="mobile-overlay" onClick={() => setMobileMenu(false)} aria-label="Close navigation"/>}
-    <MolyCompanion request={request} analysis={analysis} onStart={() => navigate("new")}/>
+    <MolyCompanion request={request} analysis={analysis} page={page} onStart={() => navigate("new")}/>
   </div>
 }
 
