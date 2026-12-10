@@ -4,12 +4,28 @@ import {
   LayoutDashboard, FilePlus2, FileText, CircleHelp, Settings2, FileCheck2,
   ArrowUpRight, ArrowRight, CheckCircle2, AlertCircle, CircleHelp as HelpIcon,
   Copy, LoaderCircle, Sparkles, ShieldCheck, Clock3, Menu, X, ChevronRight,
-  MessageCircle, Send, Bot
+  MessageCircle, Send
 } from 'lucide-react'
 import './styles.css'
 
 const sample = 'Build a modern website for our new consulting business. We need a contact form and a page that explains our services. Please get it done ASAP. We will provide the logo, but use your judgement for the rest.'
 
+
+function MolyBot({ active = false }) {
+  return <span className={'moly-bot ' + (active ? 'moly-active' : '')} aria-label="MOLY animated assistant" role="img">
+    <span className="moly-antenna"><i/></span>
+    <span className="moly-head">
+      <span className="moly-ear left"/>
+      <span className="moly-ear right"/>
+      <span className="moly-face">
+        <i className="moly-eye"/>
+        <i className="moly-eye"/>
+      </span>
+      <span className="moly-mouth"/>
+    </span>
+    <span className="moly-body"><i/></span>
+  </span>
+}
 
 function AssistantPanel({ request, analysis }) {
   const [messages, setMessages] = useState([])
@@ -35,7 +51,7 @@ function AssistantPanel({ request, analysis }) {
   }
 
   return <section className="panel assistant-panel">
-    <div className="assistant-head"><div className="assistant-avatar"><Bot size={18}/></div><div><span className="step-label">MOLY · YOUR PROJECT ASSISTANT</span><h2>Ask your project assistant</h2><p>Understand the request, explore findings, and decide what to ask next.</p></div><span className="assistant-live">AI assistant</span></div>
+    <div className="assistant-head"><div className="assistant-avatar"><MolyBot active={busy}/></div><div><span className="step-label">MOLY · YOUR PROJECT ASSISTANT</span><h2>Ask your project assistant</h2><p>Understand the request, explore findings, and decide what to ask next.</p></div><span className="assistant-live">AI assistant</span></div>
     <div className="assistant-suggestions">
       <button onClick={() => sendMessage('Explain this in simple words.')}>Explain simply</button>
       <button onClick={() => sendMessage('What are the most important things I should clarify with the client?')}>What should I clarify?</button>
