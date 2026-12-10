@@ -76,3 +76,7 @@
 .moly-quick-prompts button:hover{background:#eaf1fb;border-color:#b8cbe3;transform:translateY(-1px)}
 .moly-quick-prompts button:focus-visible{outline:2px solid #6c91c2;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.moly-quick-prompts button{transition:none}}
+
+
+/* Editable client clarification message */
+.client-message-draft{border-top:1px solid #edf0f3;margin-top:18px;padding-top:17px}.client-message-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.client-message-heading h3{font:700 14px Manrope;margin:5px 0 0;color:#344257}.client-message-editor{display:block;width:100%;min-height:190px;resize:vertical;border:1px solid #dfe5ec;border-radius:8px;background:#fbfcfd;padding:13px;color:#344257;font:12px/1.7 'DM Sans';outline:none}.client-message-editor:focus{border-color:#7f9bc4;box-shadow:0 0 0 3px #edf2fa}.client-message-draft>.muted{margin:8px 0 0}@media(max-width:700px){.client-message-heading{align-items:flex-start;flex-direction:column}}
